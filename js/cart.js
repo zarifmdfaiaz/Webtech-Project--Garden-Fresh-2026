@@ -1,12 +1,40 @@
 
 var deliveryCharge = 60;
 
+function updateSessionCart(action, itemIndex, quantity) {
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "cart.php";
+
+    var actionInput = document.createElement("input");
+    actionInput.type = "hidden";
+    actionInput.name = action;
+    actionInput.value = "1";
+    form.appendChild(actionInput);
+
+    var indexInput = document.createElement("input");
+    indexInput.type = "hidden";
+    indexInput.name = "item_index";
+    indexInput.value = itemIndex;
+    form.appendChild(indexInput);
+
+    if (quantity !== undefined) {
+        var quantityInput = document.createElement("input");
+        quantityInput.type = "hidden";
+        quantityInput.name = "quantity";
+        quantityInput.value = quantity;
+        form.appendChild(quantityInput);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+}
+
 function showCart() {
     var cartArea = document.getElementById("cartItems");
     var subtotalArea = document.getElementById("cartSubtotal");
     var deliveryArea = document.getElementById("deliveryFee");
     var totalArea = document.getElementById("cartTotal");
-    var orderMessage = document.getElementById("orderMessage");
 
     if (!cartArea || !subtotalArea || !deliveryArea || !totalArea) {
         return;
@@ -62,9 +90,7 @@ function showCart() {
                 var newQuantity = Number(this.value);
 
                 if (Number.isInteger(newQuantity) && newQuantity >= 1) {
-                    selectedItem.quantity = newQuantity;
-                    saveCart();
-                    showCart();
+                    updateSessionCart("update_cart", cartItems.indexOf(selectedItem), newQuantity);
                 } else {
                     this.value = selectedItem.quantity;
                 }
@@ -81,16 +107,8 @@ function showCart() {
                 var itemIndex = cartItems.indexOf(selectedItem);
 
                 if (itemIndex !== -1) {
-                    cartItems.splice(itemIndex, 1);
+                    updateSessionCart("remove_cart", itemIndex);
                 }
-
-                saveCart();
-
-                if (orderMessage) {
-                    orderMessage.textContent = "";
-                }
-
-                showCart();
             };
         }(item);
 
@@ -112,12 +130,9 @@ function showCart() {
             '<p class="empty-message">Your cart is empty. Open Buy Fruits to select fruits.</p>';
     }
 
-    saveCart();
 }
 
 function placeOrder(event) {
-    event.preventDefault();
-
     var form = document.getElementById("checkoutForm");
     var message = document.getElementById("orderMessage");
 
@@ -126,25 +141,16 @@ function placeOrder(event) {
     }
 
     if (!form.checkValidity()) {
+        event.preventDefault();
         form.reportValidity();
         return;
     }
 
     if (!Array.isArray(cartItems) || cartItems.length === 0) {
+        event.preventDefault();
         message.textContent = "Your cart is empty. Please select some fruits.";
         return;
     }
-
-    var selectedPayment = document.querySelector(
-        'input[name="payment_method"]:checked'
-    );
-
-    var paymentMethod = selectedPayment ? selectedPayment.value : "COD";
-
-    message.textContent =
-        "Thank you for choosing Garden Fresh! Your order request has been prepared. Selected payment method: " +
-        paymentMethod +
-        ". your order has been confirmed.";
 }
 
 var checkoutForm = document.getElementById("checkoutForm");
