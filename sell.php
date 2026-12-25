@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once "DatabaseConnection.php";
 require_once "Model/Product.php";
 $db = new DatabaseConnection();
@@ -6,6 +7,11 @@ $connection = $db->openConnection();
 function e($value) { return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8"); }
 $success_message = "";
 $server_error = "";
+
+if (isset($_SESSION["message"])) {
+    $success_message = $_SESSION["message"];
+    unset($_SESSION["message"]);
+}
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $fruit_name = trim($_POST["fruit_name"] ?? "");
     $category = trim($_POST["category"] ?? "");
@@ -45,7 +51,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (empty($errors)) {
         $product = new Product();
         if ($product->addProduct($connection, $fruit_name, $category, $quantity, $price, $description, $seller_name, $phone, $seller_email, $location, $image_path)) {
-            $success_message = "Your fruit has been saved successfully.";
+            $_SESSION["message"] = "Your fruit has been saved successfully.";
+            header("Location: sell.php");
+            exit;
         } else {
             $server_error = "Could not save product. Please check the database tables.";
             if ($image_path !== "" && file_exists($image_path)) unlink($image_path);
