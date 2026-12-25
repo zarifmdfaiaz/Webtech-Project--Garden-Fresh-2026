@@ -105,7 +105,7 @@ function showFruits() {
 
         addButton.onclick = function (selectedFruit, input) {
             return function () {
-                addToCart(selectedFruit, input.value);
+                addToCart(selectedFruit, input.value, false);
             };
         }(fruit, quantityInput);
 
@@ -116,11 +116,7 @@ function showFruits() {
 
         buyButton.onclick = function (selectedFruit, input) {
             return function () {
-                var added = addToCart(selectedFruit, input.value);
-
-                if (added) {
-                    window.location.href = "cart.html";
-                }
+                addToCart(selectedFruit, input.value, true);
             };
         }(fruit, quantityInput);
 
@@ -154,7 +150,7 @@ function showFruits() {
     }
 }
 
-function addToCart(fruit, quantityText) {
+function addToCart(fruit, quantityText, buyNow) {
     var quantity = Number(quantityText);
     var message = document.getElementById("buyMessage");
 
@@ -168,53 +164,45 @@ function addToCart(fruit, quantityText) {
                 "Enter a whole number of kilograms greater than 0.";
         }
 
-        return false;
+        return;
     }
 
-    try {
-        var savedCart = JSON.parse(
-            localStorage.getItem("gardenFreshCart")
-        );
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "buy.php";
 
-        if (Array.isArray(savedCart)) {
-            cartItems = savedCart;
-        } else {
-            cartItems = [];
-        }
-    } catch (error) {
-        cartItems = [];
+    var addField = document.createElement("input");
+    addField.type = "hidden";
+    addField.name = "add_to_cart";
+    addField.value = "1";
+    form.appendChild(addField);
+
+    var fruitFields = {
+        name: fruit.name,
+        price: fruit.price,
+        quantity: quantity,
+        seller: fruit.seller,
+        image: fruit.image
+    };
+
+    for (var field in fruitFields) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = field;
+        input.value = fruitFields[field];
+        form.appendChild(input);
     }
 
-    var found = false;
-
-    for (var i = 0; i < cartItems.length; i++) {
-        if (cartItems[i].name === fruit.name) {
-            cartItems[i].quantity =
-                (Number(cartItems[i].quantity) || 0) + quantity;
-
-            found = true;
-            break;
-        }
+    if (buyNow) {
+        var buyField = document.createElement("input");
+        buyField.type = "hidden";
+        buyField.name = "buy_now";
+        buyField.value = "1";
+        form.appendChild(buyField);
     }
 
-    if (!found) {
-        cartItems.push({
-            name: fruit.name,
-            price: Number(fruit.price),
-            quantity: quantity,
-            seller: fruit.seller,
-            image: fruit.image
-        });
-    }
-
-    saveCart();
-
-    if (message) {
-        message.textContent =
-            fruit.name + " added to your cart successfully.";
-    }
-
-    return true;
+    document.body.appendChild(form);
+    form.submit();
 }
 
 function toggleWishlist(fruitName) {
