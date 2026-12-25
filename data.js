@@ -220,30 +220,12 @@ var fruitList = [
     }
 ];
 
-var cartItems = [];
-
-try {
-    var savedCart = localStorage.getItem("gardenFreshCart");
-
-    if (savedCart) {
-        var parsedCart = JSON.parse(savedCart);
-
-        if (Array.isArray(parsedCart)) {
-            cartItems = parsedCart;
-        }
-    }
-} catch (error) {
-    console.error("Could not load cart items:", error);
-    cartItems = [];
+if (Array.isArray(window.databaseFruits)) {
+    fruitList = fruitList.concat(window.databaseFruits);
 }
 
-function saveCart() {
-    try {
-        localStorage.setItem(
-            "gardenFreshCart",
-            JSON.stringify(cartItems)
-        );
-    } catch (error) {
-        console.error("Could not save cart items:", error);
-    }
+var cartItems = [];
+
+if (Array.isArray(window.sessionCart)) {
+    cartItems = window.sessionCart;
 }
